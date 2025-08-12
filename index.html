@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://localhost:8000/ -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Jamur Tiram</title>
+    <link rel="stylesheet" href="./index_files/style.css">
+    <style>
+      .device-status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .device {
+        text-align: center;
+      }
+      .device img {
+        width: 80px;
+        height: 90px;
+        margin-right:10px;
+        margin-bottom: 4px;
+      }
+      .status-indicator {
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        margin-top:10px;
+        display: inline-block;
+      }
+      .status-on {
+        background-color: #22c55e;
+      }
+      .status-off {
+        background-color: #dc2626;
+      }
+      .image-preview {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+      .data-table tr {
+      height: 60px;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <img src="./index_files/logo.png" alt="Logo">
+          <div class="sidebar-title pl-2">PantauTiram</div>
+        </div>
+        <nav>
+          <ul class="sidebar-nav">
+            <li class="nav-item">
+              <a href="http://localhost:8000/" class="nav-link active">
+                <img src="./index_files/grid.png" alt="Dashboard Icon">
+                <p class="pl-2 text-active">Dashboard</p>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Page Header -->
+        <header class="page-header">
+          <h1 class="page-title">Dashboard Monitoring</h1>
+        </header>
+
+        <!-- Deteksi Terakhir & Status Aktuator -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Hasil Deteksi Terakhir</div>
+            <img src="http://localhost:8000/" alt="Hasil Deteksi" class="image-preview">
+            <div class="stat-value">Fase: <span id="fase-terakhir"></span></div>
+          
+            <div style="margin-top: 20px; text-align: center; font-weight: normal; font-size: 20px;">
+                Deteksi Objek Berikutnya Dalam: <span id="deteksi-objek-timer">0</span> detik
+            </div>
+          
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Status Aktuator</div>
+            <div class="device-status">
+              <div class="device">
+                <img src="./index_files/fan.png" alt="Kipas">
+                <div>Kipas</div>
+                <span id="status-fan" class="status-indicator status-off"></span>
+              </div>
+              <div class="device">
+                <img src="./index_files/heater.png" alt="Heater">
+                <div>Heater</div>
+                <span id="status-heater" class="status-indicator status-off"></span>
+              </div>
+              <div class="device">
+                <img src="./index_files/water.png" alt="Pompa">
+                <div>Pompa Air</div>
+                <span id="status-pump" class="status-indicator status-off"></span>
+              </div>
+              <div class="device">
+                <img src="./index_files/lampu.png" alt="Lampu 1">
+                <div>Lampu 300 Lux</div>
+                <span id="status-lamp1" class="status-indicator status-off"></span>
+              </div>
+              <div class="device">
+                <img src="./index_files/lampu.png" alt="Lampu 2">
+                <div>Lampu 500 Lux</div>
+                <span id="status-lamp2" class="status-indicator status-off"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Environment Cards -->
+        <section class="environment-grid">
+          <div class="environment-card temperature">
+            <div class="environment-label">Suhu Ruangan</div>
+            <div class="environment-value" id="suhu-value">-</div>
+            <div class="environment-status">Realtime</div>
+            <div class="environment-meta">
+              <span id="update-suhu">Update: -</span>
+              <span id="range-temp"></span>
+            </div>
+          </div>
+
+          <div class="environment-card humidity">
+            <div class="environment-label">Kelembapan Udara</div>
+            <div class="environment-value" id="humidity-value">-</div>
+            <div class="environment-status">Realtime</div>
+            <div class="environment-meta">
+              <span id="update-humidity">Update: -</span>
+              <span id="range-hum"></span>
+            </div>
+          </div>
+
+          <div class="environment-card temperature">
+            <div class="environment-label">Intensitas Cahaya</div>
+            <div class="environment-value" id="lux-value">-</div>
+            <div class="environment-status">Realtime</div>
+            <div class="environment-meta">
+              <span id="update-lux">Update: -</span>
+              <span id="range-lux"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="data-section" id="riwayat">
+          <h2 class="section-title">Riwayat Deteksi</h2>
+          <table class="data-table">
+            <thead class="table-header">
+              <tr>
+                <th>No</th>
+                <th>Fase</th>
+                <th>Tanggal Pemantauan</th>
+                <th>Suhu (°C)</th>
+                <th>Kelembaban (%)</th>
+                <th>Intensitas Cahaya</th>
+                <th>Hasil Deteksi</th>
+              </tr>
+            </thead>
+            <tbody id="data-riwayat">
+                          <tr>
+              <td style="text-align: center;">1</td>
+              <td>Jamur Siap Panen</td>
+              <td>10 Aug 2025 14:27</td>
+              <td>29.2°C</td>
+              <td>75%</td>
+              <td>5.83333</td>
+              <td><a class="download-btn" href="http://localhost:8000/deteksi/deteksi_20250810_142731.jpg" target="_blank">Lihat</a></td>
+            </tr>
+                        <tr>
+              <td style="text-align: center;">2</td>
+              <td>Jamur Siap Panen</td>
+              <td>10 Aug 2025 14:27</td>
+              <td>29.2°C</td>
+              <td>74.9%</td>
+              <td>5.83333</td>
+              <td><a class="download-btn" href="http://localhost:8000/deteksi/deteksi_20250810_142724.jpg" target="_blank">Lihat</a></td>
+            </tr>
+                        <tr>
+              <td style="text-align: center;">3</td>
+              <td>Jamur Siap Panen</td>
+              <td>10 Aug 2025 14:27</td>
+              <td>29.2°C</td>
+              <td>74.6%</td>
+              <td>5.83333</td>
+              <td><a class="download-btn" href="http://localhost:8000/deteksi/deteksi_20250810_142708.jpg" target="_blank">Lihat</a></td>
+            </tr>
+                        <tr>
+              <td style="text-align: center;">4</td>
+              <td>Jamur Siap Panen</td>
+              <td>10 Aug 2025 14:27</td>
+              <td>29.3°C</td>
+              <td>75%</td>
+              <td>7.5</td>
+              <td><a class="download-btn" href="http://localhost:8000/deteksi/deteksi_20250810_142700.jpg" target="_blank">Lihat</a></td>
+            </tr>
+                        <tr>
+              <td style="text-align: center;">5</td>
+              <td>Baglog</td>
+              <td>10 Aug 2025 14:25</td>
+              <td>29.2°C</td>
+              <td>74.5%</td>
+              <td>7.5</td>
+              <td><a class="download-btn" href="http://localhost:8000/deteksi/deteksi_20250810_142555.jpg" target="_blank">Lihat</a></td>
+            </tr>
+                        </tbody>
+          </table>
+          <div class="pagination">
+                      <a href="http://localhost:8000/?page=1#riwayat" style="margin:0 5px;" class="active"> 1 </a>
+                      <a href="http://localhost:8000/?page=2#riwayat" style="margin:0 5px;" class=""> 2 </a>
+                      <a href="http://localhost:8000/?page=3#riwayat" style="margin:0 5px;" class=""> 3 </a>
+                      <a href="http://localhost:8000/?page=4#riwayat" style="margin:0 5px;" class=""> 4 </a>
+                      <a href="http://localhost:8000/?page=5#riwayat" style="margin:0 5px;" class=""> 5 </a>
+                      <a href="http://localhost:8000/?page=6#riwayat" style="margin:0 5px;" class=""> 6 </a>
+                      <a href="http://localhost:8000/?page=7#riwayat" style="margin:0 5px;" class=""> 7 </a>
+                      <a href="http://localhost:8000/?page=8#riwayat" style="margin:0 5px;" class=""> 8 </a>
+                      <a href="http://localhost:8000/?page=9#riwayat" style="margin:0 5px;" class=""> 9 </a>
+                  </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+    let countdownDeteksiObjek = 0;
+
+    async function fetchRealtimeSensor() {
+      try {
+        const res = await fetch('http://127.0.0.1:5000/api/realtime-sensor');
+        const data = await res.json();
+
+        // Update nilai sensor
+        document.getElementById('suhu-value').textContent = data.latest_temperature + ' °C';
+        document.getElementById('humidity-value').textContent = data.latest_humidity + '%';
+        document.getElementById('lux-value').textContent = data.latest_lux;
+
+        // Update waktu update
+        const now = new Date().toLocaleTimeString();
+        document.getElementById('update-suhu').textContent = 'Update: ' + now;
+        document.getElementById('update-humidity').textContent = 'Update: ' + now;
+        document.getElementById('update-lux').textContent = 'Update: ' + now;
+
+        // Update range ideal
+        document.getElementById('range-temp').textContent = 'Range Ideal: ' + data.range.temperature;
+        document.getElementById('range-hum').textContent = 'Range Ideal: ' + data.range.humidity;
+        document.getElementById('range-lux').textContent = 'Range Ideal: ' + data.range.lux;
+
+        // Update status aktuator
+        document.getElementById('status-fan').className = 'status-indicator ' + (data.fan ? 'status-on' : 'status-off');
+        document.getElementById('status-pump').className = 'status-indicator ' + (data.pump ? 'status-on' : 'status-off');
+        document.getElementById('status-lamp1').className = 'status-indicator ' + (data.lampu1 ? 'status-on' : 'status-off');
+        document.getElementById('status-lamp2').className = 'status-indicator ' + (data.lampu2 ? 'status-on' : 'status-off');
+        document.getElementById('status-heater').className = 'status-indicator ' + (data.heater ? 'status-on' : 'status-off');
+
+        // Simpan countdown dari backend
+        countdownDeteksiObjek = data.deteksi_objek_countdown;
+
+      } catch (err) {
+        console.error('Gagal mengambil data realtime:', err);
+      }
+    }
+
+    // Timer untuk countdown halus setiap 1 detik
+    setInterval(() => {
+      if (countdownDeteksiObjek >= 0) {
+        document.getElementById('deteksi-objek-timer').textContent = countdownDeteksiObjek;
+        countdownDeteksiObjek--;
+      }
+    }, 1000);
+
+    // Sinkronisasi data dari backend setiap 5 detik
+    setInterval(fetchRealtimeSensor, 5000);
+
+    // Panggilan awal saat page load
+    fetchRealtimeSensor();
+  </script>
+
+
+  <script>
+async function fetchLatestDetection() {
+  try {
+    const res = await fetch('http://127.0.0.1:5000/api/latest-detection');
+    const data = await res.json();
+    if (data.success) {
+      const imagePath = 'deteksi/' + data.filename + '?t=' + new Date().getTime(); // Cache buster
+      document.querySelector('.image-preview').src = imagePath;
+      document.getElementById('fase-terakhir').textContent = data.fase;
+    }
+  } catch (err) {
+    console.error('Gagal mengambil data deteksi terakhir:', err);
+  }
+}
+
+setInterval(fetchLatestDetection, 5000);
+fetchLatestDetection();
+</script>
+  
+
+</body></html>
